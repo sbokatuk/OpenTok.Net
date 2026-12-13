@@ -1,3 +1,4 @@
+using OpenTok.Net.Win;
 using Microsoft.UI.Xaml;
 using OpenTok.Net.Win.Rendering;
 using WindowsPublisher = OpenTok.Publisher;
@@ -26,7 +27,7 @@ public sealed partial class OpenTokPublisher : IOpenTokVideoSource
 {
     private WindowsPublisher? _publisher;
     private OpenTokVideoView? _view;
-    private Context? _context;
+    private OpenTokDispatcher? _dispatcher;
 
     /// <inheritdoc />
     public FrameworkElement? NativeView => _view;
@@ -39,14 +40,15 @@ public sealed partial class OpenTokPublisher : IOpenTokVideoSource
 
     private partial void CreateNative(string? name)
     {
-        _context = OpenTokWindowsContext.Acquire();
+        _dispatcher = OpenTokWindowsDispatcher.Acquire();
 
         // UniformToFill: a self-view is nearly always a small tile, where letterboxing wastes most
         // of it. Matches what the iOS and Android heads ask their native views for.
         _view = new OpenTokVideoView { Stretch = Microsoft.UI.Xaml.Media.Stretch.UniformToFill };
 
-        _publisher = new WindowsPublisher.Builder(_context)
+        _publisher = new WindowsPublisher.Builder
         {
+            Dispatcher = _dispatcher,
             Renderer = _view.Renderer,
             Name = name,
         }.Build();
@@ -105,10 +107,10 @@ public sealed partial class OpenTokPublisher : IOpenTokVideoSource
         _view?.Dispose();
         _view = null;
 
-        if (_context is not null)
+        if (_dispatcher is not null)
         {
-            _context = null;
-            OpenTokWindowsContext.Release();
+            _dispatcher = null;
+            OpenTokWindowsDispatcher.Release();
         }
     }
 }

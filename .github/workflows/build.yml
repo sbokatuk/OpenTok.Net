@@ -557,13 +557,19 @@ jobs:
       # other two platforms nothing about the build fails when it does not — opentok.dll is copied
       # by a plain Content glob in OpenTok.Client's own targets, so a packaging change drops it
       # silently and the app dies on the first call into the SDK.
-      - name: Check the native payload reached the output
+      - name: Load the native session and encryption APIs from the Windows sample
         if: matrix.platform == 'windows'
-        shell: bash
+        shell: pwsh
         run: |
-          found="$(find samples/OpenTok.Sample.Maui/bin/Release -name 'opentok.dll' -print -quit)"
-          if [ -z "${found}" ]; then
-            echo "::error::opentok.dll is missing from the Windows build output"
-            exit 1
-          fi
-          echo "ok  ${found}"
+          $dll = Get-ChildItem samples/OpenTok.Sample.Maui/bin/Release -Recurse -File -Filter opentok.dll |
+            Select-Object -First 1
+          if (!$dll) { throw "opentok.dll is missing from the Windows sample" }
+          $library = [System.Runtime.InteropServices.NativeLibrary]::Load($dll.FullName)
+          try {
+            foreach ($entry in 'otc_session_new', 'otc_session_set_encryption_secret') {
+              $null = [System.Runtime.InteropServices.NativeLibrary]::GetExport($library, $entry)
+              Write-Host "Loaded $entry from $($dll.FullName)"
+            }
+          } finally {
+            [System.Runtime.InteropServices.NativeLibrary]::Free($library)
+          }
