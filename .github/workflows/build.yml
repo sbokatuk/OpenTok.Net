@@ -304,8 +304,16 @@ jobs:
             9.0.x
             10.0.x
 
-      - name: Install the MAUI workload
-        run: dotnet workload install maui-windows
+      - name: Install MAUI for both Windows pack SDKs
+        shell: bash
+        run: |
+          # The first pack uses the repository's .NET 9 SDK. AddWindowsAssets.sh
+          # resolves the second pack from a separate .NET 10 global.json.
+          dotnet workload install maui-windows
+          mkdir -p "${RUNNER_TEMP}/windows-sdk10"
+          cd "${RUNNER_TEMP}/windows-sdk10"
+          dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+          dotnet workload install maui-windows
 
       - name: Download packages
         uses: actions/download-artifact@v4
