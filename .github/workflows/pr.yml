@@ -67,7 +67,7 @@ jobs:
       - name: Download packages
         uses: actions/download-artifact@v4
         with:
-          name: nuget-packages
+          name: nuget-packages-with-windows
           path: artifacts
 
       # Deliberately immediately before the push: the issued key is valid for one hour, and each
