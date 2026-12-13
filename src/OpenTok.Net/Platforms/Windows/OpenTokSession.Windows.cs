@@ -1,3 +1,4 @@
+using OpenTok.Net.Win;
 using WindowsSession = OpenTok.Session;
 
 namespace OpenTok.Net;
@@ -19,7 +20,7 @@ namespace OpenTok.Net;
 /// <c>Session.Error</c>, which is forwarded to <see cref="OpenTokSession.Failed"/>.
 /// </para>
 /// <para>
-/// <b>Some of the façade has no Windows equivalent.</b> Encryption secrets and pause/resume are
+/// <b>Some of the façade has no Windows equivalent.</b> Pause and resume are
 /// documented no-ops below rather than throwing, because the façade's contract is that an app
 /// written once runs on all three platforms — a method that throws on one of them is not a façade.
 /// </para>
@@ -27,13 +28,13 @@ namespace OpenTok.Net;
 public sealed partial class OpenTokSession
 {
     private WindowsSession? _session;
-    private Context? _context;
+    private OpenTokDispatcher? _dispatcher;
 
     private partial void CreateNative()
     {
-        _context = OpenTokWindowsContext.Acquire();
+        _dispatcher = OpenTokWindowsDispatcher.Acquire();
 
-        _session = new WindowsSession.Builder(_context, ApiKey, SessionId).Build();
+        _session = new WindowsSession.Builder(ApiKey, SessionId) { Dispatcher = _dispatcher }.Build();
 
         _session.Connected += (_, _) => OnConnected();
         _session.Disconnected += (_, _) => OnDisconnected();
@@ -82,7 +83,7 @@ public sealed partial class OpenTokSession
         _session!.SendSignal(type, data, (Connection?)to?.NativeConnection, false);
 
     private partial void ForceMuteAllNative(OpenTokStream[] except) =>
-        _session!.ForceMuteAll([.. except.Select(s => (Stream)s.NativeStream)]);
+        _session!.ForceMuteAll(except.Select(s => (Stream)s.NativeStream).ToArray());
 
     private partial void DisableForceMuteNative() => _session!.DisableForceMute();
 
@@ -92,17 +93,8 @@ public sealed partial class OpenTokSession
     private partial void ForceDisconnectNative(OpenTokConnection connection) =>
         _session!.ForceDisconnect((Connection)connection.NativeConnection);
 
-    private partial void SetEncryptionSecretNative(string secret)
-    {
-        // No Windows equivalent. End-to-end encryption is exposed on iOS (setEncryptionSecret) and
-        // Android, but OpenTok.Client 2.34.1 has no corresponding member on Session — checked
-        // against its own XML documentation, not inferred.
-        //
-        // Silent rather than throwing: an app that calls this and runs on all three platforms would
-        // otherwise crash only on Windows. Failing here would also be misleading, since the media
-        // itself is still transport-encrypted.
-        _ = secret;
-    }
+    private partial void SetEncryptionSecretNative(string secret) =>
+        _session!.SetEncryptionSecret(secret);
 
     private partial void PauseNative()
     {
@@ -126,10 +118,10 @@ public sealed partial class OpenTokSession
         _session?.Dispose();
         _session = null;
 
-        if (_context is not null)
+        if (_dispatcher is not null)
         {
-            _context = null;
-            OpenTokWindowsContext.Release();
+            _dispatcher = null;
+            OpenTokWindowsDispatcher.Release();
         }
     }
 

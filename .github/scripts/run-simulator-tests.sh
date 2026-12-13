@@ -126,6 +126,11 @@ xcrun simctl boot "${udid}" 2>/dev/null || true
 xcrun simctl bootstatus "${udid}" -b
 
 echo "==> installing"
+# A simulator update can retain same-sized assemblies from a different target framework.
+# Install the test bundle fresh so its managed assemblies match its AOT modules.
+if xcrun simctl get_app_container "${udid}" "${BUNDLE_ID}" app >/dev/null 2>&1; then
+    xcrun simctl uninstall "${udid}" "${BUNDLE_ID}"
+fi
 xcrun simctl install "${udid}" "${APP_PATH}"
 
 echo "==> running"

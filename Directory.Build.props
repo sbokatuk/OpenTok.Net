@@ -4,7 +4,7 @@
     <!--
       Package version is <native SDK version>.<binding revision>, matching the two platform
       binding repositories this one sits on top of — sbokatuk/OpenTok.Net.iOS and
-      sbokatuk/OpenTok.Net.Android, both currently on Vonage's SDK 2.34.1.
+      sbokatuk/OpenTok.Net.Android, both currently on Vonage's SDK 2.36.0.
 
       OpenTokVersion is therefore not this repository's own choice: it is the version of the
       *platform packages* being wrapped, and both must be on it. That is the point of stating it
@@ -21,8 +21,8 @@
       before lowering any component — a version that does not sort above what is already published
       makes the package invisible to `dotnet add package`.
     -->
-    <OpenTokVersion>2.34.1</OpenTokVersion>
-    <OpenTokBindingRevision>5</OpenTokBindingRevision>
+    <OpenTokVersion>2.36.0</OpenTokVersion>
+    <OpenTokBindingRevision>1</OpenTokBindingRevision>
     <VersionPrefix>$(OpenTokVersion).$(OpenTokBindingRevision)</VersionPrefix>
 
     <!--
@@ -38,8 +38,8 @@
       Pinned, not floating: a range would let a consumer resolve a platform package this façade was
       never built against. Bump by hand when a binding repository publishes something worth taking.
     -->
-    <OpenTokIosPackageVersion>2.34.1.2</OpenTokIosPackageVersion>
-    <OpenTokAndroidPackageVersion>2.34.1.4</OpenTokAndroidPackageVersion>
+    <OpenTokIosPackageVersion>2.36.0.1</OpenTokIosPackageVersion>
+    <OpenTokAndroidPackageVersion>2.36.0.1</OpenTokAndroidPackageVersion>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -51,15 +51,15 @@
 
       Neither number is a choice made in this repository:
 
-        * iOS 15.0 is OTXCFramework 2.34.1's own floor, per its podspec ("platforms": {"ios":
-          "15.0"}), raised from 13.0 by that SDK release.
+        * iOS 17.0 is OTXCFramework 2.36.0's own floor, per its podspec ("platforms": {"ios":
+          "17.0"}).
         * Android 24 is opentok-android-sdk's own minSdkVersion. The manifest merger rejects an app
           manifest claiming anything lower outright, with AAPT2's uses-sdk:minSdkVersion error.
 
       Re-check both against the platform binding repositories on every version bump; neither is
       derivable from anything else here.
     -->
-    <OpenTokSupportedIosVersion>15.0</OpenTokSupportedIosVersion>
+    <OpenTokSupportedIosVersion>17.0</OpenTokSupportedIosVersion>
     <OpenTokSupportedAndroidVersion>24</OpenTokSupportedAndroidVersion>
 
     <!--
@@ -105,13 +105,13 @@
       packages themselves were built against the release below it. RepositoryConsistencyTests now
       asserts both halves — one occurrence per pinned property, and no prerelease in any of them.
     -->
-    <OpenTokWinPackageVersion>2.34.1.4</OpenTokWinPackageVersion>
+    <OpenTokWinPackageVersion>2.36.0.2</OpenTokWinPackageVersion>
 
     <!--
       Vonage's own Windows SDK. Arrives transitively through OpenTok.Net.Win anyway; pinned here
       because this façade compiles against OpenTok.Session and OpenTok.Publisher directly.
     -->
-    <OpenTokClientPackageVersion>2.34.1</OpenTokClientPackageVersion>
+    <OpenTokClientPackageVersion>2.36.0</OpenTokClientPackageVersion>
 
     <Authors>s.bokatuk</Authors>
     <Company>s.bokatuk</Company>

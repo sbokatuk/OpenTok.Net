@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/OpenTok.Net?label=OpenTok.Net)](https://www.nuget.org/packages/OpenTok.Net)
 [![NuGet](https://img.shields.io/nuget/v/OpenTok.Net.Maui?label=OpenTok.Net.Maui)](https://www.nuget.org/packages/OpenTok.Net.Maui)
 [![Targets: net8.0 | net9.0 | net10.0](https://img.shields.io/badge/targets-net8.0%20%7C%20net9.0%20%7C%20net10.0-512BD4)](#packages)
-[![OpenTok SDK 2.34.1](https://img.shields.io/badge/OpenTok%20SDK-2.34.1-099DFD)](https://developer.vonage.com/en/video/client-sdk/overview)
+[![OpenTok SDK 2.36.0](https://img.shields.io/badge/OpenTok%20SDK-2.36.0-099DFD)](https://developer.vonage.com/en/video/client-sdk/overview)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
 One `Session`/`Publisher`/`Subscriber` API over Vonage's (formerly TokBox's) OpenTok iOS, Android
@@ -50,7 +50,7 @@ Windows arrives differently from the other two. Vonage's `OpenTok.Client` is alr
 so there is no binding to generate — but it ships video renderers only for WPF and Windows Forms,
 and none at all on the `netstandard2.0` asset a modern .NET app resolves. .NET MAUI on Windows is
 WinUI 3, so without help a MAUI app can connect, publish and subscribe and have nowhere to put the
-picture. [`OpenTok.Net.Win`](https://github.com/sbokatuk/OpenTok.Net.Win) 2.34.1.4 supplies the WinUI
+picture. [`OpenTok.Net.Win`](https://github.com/sbokatuk/OpenTok.Net.Win) 2.36.0.2 supplies the WinUI
 renderer; this façade uses it, and you do not reference it directly.
 
 Two things about Windows that the other platforms do not ask of you:
@@ -58,14 +58,12 @@ Two things about Windows that the other platforms do not ask of you:
 * **x64 only.** `OpenTok.Client`'s native payload has no arm64 build. `OpenTok.Net.Win` fails the
   build with **OTW0001** rather than letting that become a `BadImageFormatException` after launch.
   Windows on ARM runs the x64 build under emulation.
-* **Create the first OpenTok object on the UI thread.** The Windows SDK has an explicit context
-  object with no iOS or Android equivalent, and the façade binds it to that thread's dispatcher
-  queue so events arrive somewhere they can touch the UI. It is what `OpenTokSession` already asks
-  for; on Windows it is enforced rather than advised.
+* **Create the first OpenTok object on the UI thread.** The façade passes that thread’s
+  dispatcher to the session, publisher and subscriber builders. Their events arrive on the UI
+  thread until the last object is disposed.
 
 Some of the shared API has no Windows equivalent and is a documented no-op there rather than an
-exception — camera position, torch and zoom (desktop webcams have none), the end-to-end encryption
-secret, `Pause()`/`Resume()`, and all of `OpenTokAudioSession` (Windows has no CallKit analogue). A
+exception — camera position, torch and zoom (desktop webcams have none), `Pause()`/`Resume()`, and all of `OpenTokAudioSession` (Windows has no CallKit analogue). A
 façade whose common API throws on one platform would not be a façade.
 
 For background blur, background replacement or noise suppression, add the platform transformers
@@ -207,11 +205,11 @@ dotnet test tests/OpenTok.Net.PackageTests
 With a simulator or emulator already booted:
 
 ```sh
-./.github/scripts/run-simulator-tests.sh 2.34.1.1 net9.0-ios18.0
+./.github/scripts/run-simulator-tests.sh 2.36.0.1 net9.0-ios18.0
 ```
 
 ```sh
-OPENTOK_DEVICE_RID=android-arm64 ./.github/scripts/run-emulator-tests.sh 2.34.1.1 net9.0-android35.0
+OPENTOK_DEVICE_RID=android-arm64 ./.github/scripts/run-emulator-tests.sh 2.36.0.1 net9.0-android35.0
 ```
 
 ## CI
@@ -248,7 +246,7 @@ dotnet build samples/OpenTok.Sample.Maui -f net9.0-android35.0
 
 ## Requirements
 
-- **iOS 15.0+** — OTXCFramework 2.34.1's own floor, raised from 13.0 by that SDK.
+- **iOS 17.0+** — OTXCFramework 2.36.0's minimum supported version.
 - **Android API 24+** — `opentok-android-sdk`'s own `minSdkVersion`.
 - **JDK 17+** on `$JAVA_HOME` for any Android app build — `opentok-android-sdk`'s `classes.jar` is
   Java 17 class file format. See the Android binding repository's README for the details.

@@ -1,3 +1,4 @@
+using OpenTok.Net.Win;
 using Microsoft.UI.Xaml;
 using OpenTok.Net.Win.Rendering;
 using WindowsSubscriber = OpenTok.Subscriber;
@@ -16,7 +17,7 @@ public sealed partial class OpenTokSubscriber : IOpenTokVideoSource
 {
     private WindowsSubscriber? _subscriber;
     private OpenTokVideoView? _view;
-    private Context? _context;
+    private OpenTokDispatcher? _dispatcher;
 
     // The language that was *asked for*, which on Windows is not the same claim the other two heads
     // make. OpenTok.Client's CaptionsTranslationLanguage is set-only: there is no getter.
@@ -41,14 +42,15 @@ public sealed partial class OpenTokSubscriber : IOpenTokVideoSource
 
     private partial void CreateNative(OpenTokStream stream)
     {
-        _context = OpenTokWindowsContext.Acquire();
+        _dispatcher = OpenTokWindowsDispatcher.Acquire();
 
         // Uniform, not UniformToFill: a remote participant is the thing being watched, and cropping
         // a face out of frame to fill a tile is worse than letterboxing it.
         _view = new OpenTokVideoView();
 
-        _subscriber = new WindowsSubscriber.Builder(_context, (Stream)stream.NativeStream)
+        _subscriber = new WindowsSubscriber.Builder((Stream)stream.NativeStream)
         {
+            Dispatcher = _dispatcher,
             Renderer = _view.Renderer,
         }.Build();
 
@@ -89,10 +91,10 @@ public sealed partial class OpenTokSubscriber : IOpenTokVideoSource
         _view?.Dispose();
         _view = null;
 
-        if (_context is not null)
+        if (_dispatcher is not null)
         {
-            _context = null;
-            OpenTokWindowsContext.Release();
+            _dispatcher = null;
+            OpenTokWindowsDispatcher.Release();
         }
     }
 }
